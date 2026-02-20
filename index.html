@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>殲儀ガチャシミュレーター</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        .card { background: white; max-width: 400px; margin: 0 auto; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .level-display { font-size: 3rem; font-weight: bold; color: #1a73e8; margin: 20px 0; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-size: 0.9rem; color: #555; }
+        button { font-size: 1.2rem; padding: 12px 24px; cursor: pointer; border: none; border-radius: 8px; transition: 0.2s; width: 100%; margin-bottom: 10px; }
+        #sengi-btn { background: #1a73e8; color: white; }
+        #sengi-btn:hover { background: #1557b0; }
+        #sengi-btn:disabled { background: #ccc; }
+        #restore-btn { background: #f4b400; color: white; display: none; }
+        .log { height: 100px; overflow-y: auto; border: 1px solid #eee; padding: 10px; font-size: 0.8rem; text-align: left; background: #fafafa; }
+        .success-msg { color: #d93025; font-weight: bold; font-size: 1.5rem; display: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>殲儀シミュレーター</h2>
+    <p>目標：Lv.30 / 開始：Lv.8</p>
+    
+    <div class="stats">
+        <div>コスト: <span id="coins">0</span> 枚</div>
+        <div>復帰回数: <span id="resets">0</span> 回</div>
+    </div>
+
+    <div class="level-display">Lv.<span id="level">8</span></div>
+
+    <button id="sengi-btn" onclick="trySengi()">殲儀挑戦 (10枚)</button>
+    <button id="restore-btn" onclick="restore()">地力でLv.8に戻す</button>
+    <button onclick="resetGame()" style="background:#eee; color:#333; font-size:0.8rem;">リセット</button>
+
+    <div id="result-msg" class="success-msg">🎉 30殲儀 到達！ 🎉</div>
+    
+    <div class="log" id="log">ログ: 挑戦を待っています...</div>
+</div>
+
+<script>
+    let level = 8;
+    let coins = 0;
+    let resets = 0;
+    const sengiBtn = document.getElementById('sengi-btn');
+    const restoreBtn = document.getElementById('restore-btn');
+    const log = document.getElementById('log');
+
+    function updateUI() {
+        document.getElementById('level').innerText = level;
+        document.getElementById('coins').innerText = coins;
+        document.getElementById('resets').innerText = resets;
+
+        if (level >= 30) {
+            sengiBtn.style.display = 'none';
+            document.getElementById('result-msg').style.display = 'block';
+        } else if (level <= 7) {
+            sengiBtn.style.display = 'none';
+            restoreBtn.style.display = 'block';
+        } else {
+            sengiBtn.style.display = 'block';
+            restoreBtn.style.display = 'none';
+        }
+    }
+
+    function trySengi() {
+        coins += 10;
+        const isSuccess = Math.random() < 0.5;
+        const oldLevel = level;
+        
+        if (isSuccess) {
+            level++;
+            addLog(`Lv.${oldLevel} ➔ Lv.${level} 成功！`);
+        } else {
+            level--;
+            addLog(`Lv.${oldLevel} ➔ Lv.${level} 失敗...`);
+        }
+        updateUI();
+    }
+
+    function restore() {
+        resets++;
+        level = 8;
+        addLog(`地力でLv.8に復帰しました。`);
+        updateUI();
+    }
+
+    function addLog(msg) {
+        const div = document.createElement('div');
+        div.innerText = msg;
+        log.prepend(div);
+    }
+
+    function resetGame() {
+        level = 8; coins = 0; resets = 0;
+        log.innerHTML = 'リセットしました。';
+        document.getElementById('result-msg').style.display = 'none';
+        updateUI();
+    }
+</script>
+
+</body>
+</html>
